@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { eventsData } from '../data/eventsData';
 import confetti from 'canvas-confetti';
-import TicketModal from './TicketModal';
 import { Sparkles, CheckCircle2, AlertCircle, Ticket, Search, User, Mail, Phone, Building, GraduationCap, Loader2 } from 'lucide-react';
 import { hapticLight, hapticMedium, hapticHeavy, hapticSuccess } from '../utils/haptics';
 import { registerParticipantAPI, lookupTicketAPI } from '../services/apiService';
+
+const TicketModal = lazy(() => import('./TicketModal'));
 
 export default function Register({ preSelectedEvent, onCloseModal }) {
   const [formData, setFormData] = useState({
@@ -392,12 +393,14 @@ export default function Register({ preSelectedEvent, onCloseModal }) {
 
       </div>
 
-      {/* Generated Ticket Modal */}
+      {/* Generated Ticket Modal (Lazy Loaded) */}
       {submittedTicket && (
-        <TicketModal
-          ticketData={submittedTicket}
-          onClose={() => setSubmittedTicket(null)}
-        />
+        <Suspense fallback={null}>
+          <TicketModal
+            ticketData={submittedTicket}
+            onClose={() => setSubmittedTicket(null)}
+          />
+        </Suspense>
       )}
 
       <style>{`
