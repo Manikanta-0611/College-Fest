@@ -283,13 +283,15 @@ app.get('/api/ticket/lookup', async (req, res) => {
 const frontendDistPath = path.join(__dirname, '../frontend/dist');
 app.use(express.static(frontendDistPath));
 
-app.get('*', (req, res, next) => {
-  if (req.path.startsWith('/api')) return next();
-  res.sendFile(path.join(frontendDistPath, 'index.html'), (err) => {
-    if (err) next();
-  });
+app.use((req, res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api')) {
+    return res.sendFile(path.join(frontendDistPath, 'index.html'), (err) => {
+      if (err) next();
+    });
+  }
+  next();
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 HACKNOVA 2027 Express Server listening on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 HACKNOVA 2027 Express Server listening on port ${PORT}`);
 });
