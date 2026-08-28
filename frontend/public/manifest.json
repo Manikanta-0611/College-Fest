@@ -1,0 +1,22 @@
+{
+  "short_name": "HACKNOVA 27",
+  "name": "HACKNOVA 2027 — KLE Gangavathi BCA Fest",
+  "description": "KLE Gangavathi BCA Republic Day 2027 fest – events, registration and vouchers PWA",
+  "icons": [
+    {
+      "src": "/images/hero.jpg",
+      "type": "image/jpeg",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/images/hero.jpg",
+      "type": "image/jpeg",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#4a7c59",
+  "theme_color": "#4a7c59",
+  "display": "standalone",
+  "orientation": "portrait"
+}

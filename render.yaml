@@ -1,0 +1,16 @@
+services:
+  # HACKNOVA 2027 Web Service (Express API + Static React Frontend)
+  - type: web
+    name: hacknova-2027-collegefest
+    env: node
+    plan: free
+    region: oregon
+    buildCommand: npm run render-build
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
