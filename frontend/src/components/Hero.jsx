@@ -55,7 +55,7 @@ export default function Hero({ onOpenRegister, onSelectEvent }) {
             </div>
 
             {/* Title */}
-            <h1 className="title-font" style={{ fontSize: '3.5rem', fontWeight: 800, lineHeight: 1.1, color: '#2d3748', marginBottom: '1rem' }}>
+            <h1 className="title-font" style={{ fontSize: 'clamp(2.1rem, 5vw, 3.5rem)', fontWeight: 800, lineHeight: 1.1, color: '#2d3748', marginBottom: '1rem' }}>
               HACKNOVA <span className="gradient-text">2027</span>
             </h1>
 

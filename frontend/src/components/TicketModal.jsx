@@ -111,7 +111,7 @@ export default function TicketModal({ ticketData, onClose }) {
           </div>
 
           {/* Participant Info Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.25rem', marginBottom: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.25rem', marginBottom: '1.25rem' }} className="ticket-info-grid">
             <div>
               <div style={{ marginBottom: '0.75rem' }}>
                 <div style={{ fontSize: '0.72rem', color: '#5a6a7e', fontWeight: 700, textTransform: 'uppercase' }}>PARTICIPANT NAME</div>
@@ -153,20 +153,18 @@ export default function TicketModal({ ticketData, onClose }) {
           {/* Ticket Footer Info */}
           <div style={{ borderTop: '1.5px dashed #cbd5e1', paddingTop: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: '#5a6a7e' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-              <Calendar size={14} className="text-emerald-700" /> Jan 25-26, 2027
+              <Sparkles size={14} className="text-amber-500" />
+              <span>KLE Society BCA Gangavathi</span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-              <MapPin size={14} className="text-emerald-700" /> KLE BCA, Gangavathi
-            </div>
-            <div style={{ fontWeight: 800, color: '#4a7c59' }}>
-              STATUS: CONFIRMED
+            <div style={{ fontWeight: 700, color: '#166534' }}>
+              VERIFIED PASS
             </div>
           </div>
 
         </div>
 
-        {/* Action Buttons */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1.5rem' }}>
+        {/* Modal Actions */}
+        <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           <button
             onClick={handleDownloadImage}
             disabled={downloading}
@@ -186,6 +184,13 @@ export default function TicketModal({ ticketData, onClose }) {
           </button>
         </div>
 
+        <style>{`
+          @media (max-width: 600px) {
+            .ticket-info-grid {
+              grid-template-columns: 1fr !important;
+            }
+          }
+        `}</style>
       </div>
     </div>
   );

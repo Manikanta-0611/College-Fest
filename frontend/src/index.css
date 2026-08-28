@@ -107,11 +107,18 @@ body::after {
 }
 
 /* Containers */
+/* Containers & Responsive Viewport Rules */
 .container {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 1rem;
+  }
 }
 
 .section {
@@ -121,7 +128,7 @@ body::after {
 
 @media (max-width: 768px) {
   .section {
-    padding: 3.5rem 0;
+    padding: 3.25rem 0;
   }
 }
 
@@ -154,10 +161,13 @@ body::after {
   margin-bottom: 1rem;
   text-transform: uppercase;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+  max-width: 100%;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .section-heading {
-  font-size: 2.6rem;
+  font-size: clamp(1.85rem, 4.5vw, 2.7rem);
   font-weight: 800;
   color: #1E293B;
   margin-bottom: 1rem;
@@ -165,14 +175,8 @@ body::after {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-@media (max-width: 768px) {
-  .section-heading {
-    font-size: 1.95rem;
-  }
-}
-
 .section-subtitle {
-  font-size: 1.1rem;
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
   color: #475569;
   max-width: 680px;
   margin-bottom: 2.5rem;
