@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hacknova-2027-v3';
+const CACHE_NAME = 'hacknova-2027-v4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -16,6 +16,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET' || new URL(event.request.url).pathname.startsWith('/api/') || event.request.headers.has('Authorization')) return;
   // Always try network first to prevent stale JS bundle hashes from breaking the app
   event.respondWith(
     fetch(event.request)

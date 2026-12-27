@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: { proxy: { '/api': 'http://127.0.0.1:5000' } },
   build: {
     chunkSizeWarningLimit: 2000,
     rollupOptions: {
@@ -17,7 +18,6 @@ export default defineConfig({
               return 'vendor-icons';
             }
             if (id.includes('@supabase')) {
-              return 'vendor-supabase';
             }
             if (id.includes('jspdf') || id.includes('html2canvas')) {
               return 'vendor-pdf-tools';

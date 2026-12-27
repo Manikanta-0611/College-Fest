@@ -104,7 +104,7 @@ export default function TicketModal({ ticketData, onClose }) {
 
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: '0.7rem', color: '#e2efe8', fontWeight: 700 }}>TICKET ID</div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 800, fontFamily: 'monospace' }}>
+              <div style={{ fontSize: '1.05rem', fontWeight: 800, fontFamily: 'monospace', overflowWrap: 'anywhere' }}>
                 {ticketData.ticketId}
               </div>
             </div>

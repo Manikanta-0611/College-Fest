@@ -20,6 +20,7 @@ export default function Register({ preSelectedEvent, onCloseModal }) {
 
   const [errors, setErrors] = useState({});
   const [submittedTicket, setSubmittedTicket] = useState(null);
+  const [lookupEmail, setLookupEmail] = useState('');
   const [lookupQuery, setLookupQuery] = useState('');
   const [lookupError, setLookupError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -79,8 +80,7 @@ export default function Register({ preSelectedEvent, onCloseModal }) {
     setIsSubmitting(true);
 
     try {
-      console.log('Sending registration request to backend API:', formData);
-      const ticket = await registerParticipantAPI(formData, selectedEvents, totalFee);
+      const ticket = await registerParticipantAPI(formData);
 
       setSubmittedTicket(ticket);
       hapticSuccess();
@@ -106,13 +106,13 @@ export default function Register({ preSelectedEvent, onCloseModal }) {
 
     setIsSearching(true);
     try {
-      const match = await lookupTicketAPI(lookupQuery);
+      const match = await lookupTicketAPI(lookupEmail, lookupQuery);
       if (match) {
         hapticSuccess();
         setSubmittedTicket(match);
       } else {
         hapticHeavy();
-        setLookupError('No registration pass found matching that email, phone, or Ticket ID.');
+        setLookupError('No registration pass found matching those details.');
       }
     } catch (err) {
       hapticHeavy();
@@ -154,11 +154,13 @@ export default function Register({ preSelectedEvent, onCloseModal }) {
             </span>
           </div>
 
-          <form onSubmit={handleLookup} style={{ display: 'flex', gap: '0.75rem' }}>
+          <form onSubmit={handleLookup} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <input type="email" aria-label="Registered email" placeholder="Registered email" className="form-input"
+                required value={lookupEmail} onChange={e => setLookupEmail(e.target.value)} />
             <input
               type="text"
-              placeholder="Enter your registered Email, Phone, or Ticket ID..."
-              value={lookupQuery}
+              placeholder="Phone or ticket ID"
+              required aria-label="Phone or ticket ID" value={lookupQuery}
               onChange={(e) => setLookupQuery(e.target.value)}
               className="form-input"
             />

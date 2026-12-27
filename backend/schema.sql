@@ -7,14 +7,13 @@
 CREATE TABLE IF NOT EXISTS public.registrations (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     ticket_id VARCHAR(50) UNIQUE NOT NULL,
-    name VARCHAR(255) NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
     phone VARCHAR(20) NOT NULL,
     college VARCHAR(255) NOT NULL,
     department VARCHAR(100) DEFAULT 'BCA',
-    year VARCHAR(50) DEFAULT '1st Year',
+    academic_year VARCHAR(50) DEFAULT '1st Year',
     selected_events TEXT[] NOT NULL,
-    total_fee VARCHAR(50) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
@@ -40,16 +39,15 @@ CREATE TABLE IF NOT EXISTS public.events (
 ALTER TABLE public.registrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
 
--- 4. Create Policies for Registrations (Public Insert & Select by Email/Phone/TicketId)
-CREATE POLICY "Allow Public Registrations Insert" 
-ON public.registrations 
-FOR INSERT 
-WITH CHECK (true);
-
-CREATE POLICY "Allow Public Registrations Select" 
-ON public.registrations 
-FOR SELECT 
-USING (true);
+-- 4. Only the backend can access registrations.
+-- Configure SUPABASE_SECRET_KEY on the backend before applying to an existing project.
+begin;
+alter table public.registrations enable row level security;
+drop policy if exists "Allow Public Registrations Insert" on public.registrations;
+drop policy if exists "Allow Public Registrations Select" on public.registrations;
+revoke all on public.registrations from public, anon, authenticated;
+grant select, insert on public.registrations to service_role;
+commit;
 
 -- 5. Create Policies for Events (Public Read)
 CREATE POLICY "Allow Public Events Read" 

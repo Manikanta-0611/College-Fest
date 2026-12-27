@@ -1,88 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, RefreshCw, Users, Search, ShieldCheck, Tag } from 'lucide-react';
 import { hapticLight, hapticMedium } from '../utils/haptics';
-import { supabase } from '../services/supabaseClient';
+import { loadParticipants } from '../services/apiService';
 
 export default function AdminModal({ onClose }) {
   const [registrations, setRegistrations] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
 
+  const [password, setPassword] = useState('');
   const fetchRegistrations = async () => {
     setLoading(true);
     setError('');
-
-    // 1. Try Express backend API first
+    setRegistrations([]);
     try {
-      const res = await fetch('http://localhost:5000/api/registrations');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.participants) {
-          setRegistrations(data.participants);
-          setLoading(false);
-          return;
-        }
-      }
+      setRegistrations(await loadParticipants(password));
     } catch (err) {
-      console.warn('⚠️ Express backend unreached. Attempting direct Supabase query fallback for Admin Dashboard...');
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
-
-    // 2. Direct Supabase Client fallback if backend server is offline or fails
-    if (supabase) {
-      try {
-        const { data, error: sbErr } = await supabase
-          .from('registrations')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (!sbErr && data) {
-          const parsed = data.map((d) => {
-            let eventsArr = [];
-            if (Array.isArray(d.selected_events)) {
-              eventsArr = d.selected_events;
-            } else if (typeof d.selected_events === 'string') {
-              try {
-                eventsArr = d.selected_events.startsWith('[') ? JSON.parse(d.selected_events) : [d.selected_events];
-              } catch (e) {
-                eventsArr = [d.selected_events];
-              }
-            }
-
-            return {
-              id: d.id,
-              ticketId: d.ticket_id,
-              name: d.full_name || d.name || 'Participant',
-              email: d.email,
-              phone: d.phone,
-              college: d.college,
-              department: d.department || 'BCA',
-              year: d.academic_year || d.year || '1st Year',
-              selectedEvents: eventsArr.filter(Boolean),
-              totalFee: d.total_fee || 'FREE',
-              registeredAt: d.created_at
-            };
-          });
-
-          setRegistrations(parsed);
-          setLoading(false);
-          return;
-        } else if (sbErr) {
-          setError(`Supabase Query Error: ${sbErr.message}`);
-        }
-      } catch (err) {
-        setError(`Database connection failed: ${err.message}`);
-      }
-    } else {
-      setError('Backend server offline & Supabase client unavailable.');
-    }
-
-    setLoading(false);
   };
-
-  useEffect(() => {
-    fetchRegistrations();
-  }, []);
 
   const filtered = registrations.filter((r) => {
     const q = search.toLowerCase();
@@ -121,7 +60,7 @@ export default function AdminModal({ onClose }) {
                 Live Registered Participants
               </h3>
               <div style={{ fontSize: '0.8rem', color: '#1E7A75', fontWeight: 600 }}>
-                Direct Cloud Query from Supabase Database ({registrations.length} Total Registrations)
+                Admin access ({registrations.length} Total Registrations)
               </div>
             </div>
           </div>
@@ -151,7 +90,11 @@ export default function AdminModal({ onClose }) {
           </div>
         </div>
 
-        {/* Search Input Bar */}
+        <form onSubmit={e => { e.preventDefault(); fetchRegistrations(); }} style={{ display: 'flex', gap: '8px', marginBottom: '1rem' }}>
+          <input className="form-input" type="password" autoComplete="current-password" placeholder="Admin password"
+            aria-label="Admin password" value={password} onChange={e => { setPassword(e.target.value); setRegistrations([]); }} required />
+          <button className="btn btn-primary" disabled={loading}>Unlock</button>
+        </form>
         <div style={{ marginBottom: '1.25rem' }}>
           <div style={{ position: 'relative' }}>
             <input

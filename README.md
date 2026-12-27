@@ -2,7 +2,7 @@
 
 ![From sign-up to QR pass · Event platform](docs/cover.svg)
 
-A festival website where students can browse events, plan their day, register for multiple activities and save a QR entry pass. Returning participants can retrieve a pass using their ticket ID, email or phone number.
+A festival website where students can browse events, plan their day, register for multiple activities and save a QR entry pass. Returning participants can retrieve a pass using their email together with their phone number or ticket ID.
 
 **[Event catalog](frontend/src/data/eventsData.js) · [Schedule](frontend/src/data/scheduleData.js) · [Registration form](frontend/src/components/Register.jsx) · [Ticket design](frontend/src/components/TicketModal.jsx)**
 
@@ -24,19 +24,23 @@ npm ci --prefix frontend
 npm ci --prefix backend
 ```
 
-Use a separate Supabase test project and fictional attendee details. Configure both clients before trying the form because the [browser service](frontend/src/services/apiService.js) can fall back to a direct database insert if the server is unreachable.
+Use a separate Supabase test project and fictional attendee details. For a new database, use [the schema](backend/schema.sql). Copy [backend/.env.example](backend/.env.example) to `backend/.env` and configure the server.
 
-| Context | Settings |
+| Setting | Purpose |
 | --- | --- |
-| Backend environment | `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `PORT=5000` |
-| Frontend environment | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_API_BASE_URL=http://localhost:5000/api` |
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_SECRET_KEY` | Server-only key for registration storage |
+| `ADMIN_PASSWORD` | A long, unique password for the participant list. Without it, the list is disabled. |
+| `PORT` | Defaults to 5000 |
 
-Use shell variables or local overrides. Check the fallback settings in the [server client](backend/supabaseClient.js) and [browser client](frontend/src/services/supabaseClient.js). Keep privileged keys out of the frontend and Git.
+Run `npm run dev:backend` and `npm run dev:frontend` in separate terminals from the root. Vite proxies `/api` to port 5000. Open the Vite address and check [API health](http://localhost:5000/api/health). Register a test entry, download its pass and retrieve it using email plus phone or ticket ID. Run `node --test backend/server.test.js` for a self-contained integration test.
 
-> [!IMPORTANT]
-> Before creating a test database, adapt [schema.sql](backend/schema.sql) to match [the registration handler](backend/server.js). The insert sends `full_name` and `academic_year` where the SQL declares `name` and `year`. The SQL also requires `total_fee`, which the insert omits. Align the names and supply a fee or make that field optional. Review the public read policy on registrations before collecting personal data.
+## Existing deployments
 
-Run `npm run dev:backend` in one terminal and `npm run dev:frontend` in another, both at the root. Open the localhost URL printed by Vite and check [API health](http://localhost:5000/api/health). Register a test entry, download its pass and try retrieving it by ticket ID.
+1. Add the server variables above to the host's secret settings. Never prefix a secret with `VITE_`. The frontend uses same-origin API routes. Serve over HTTPS.
+2. Deploy this version and verify registration, ticket lookup and admin access. The backend still accepts `SUPABASE_ANON_KEY` for migration only. Remove it after switching to the server key.
+3. Apply [the access migration](backend/restrict-registrations.sql) in Supabase to revoke direct participant access. It requires the backend to have server access first. Check for additional policies or grants unique to your installation. Recheck the flows after migration.
+4. Older schemas using `name`, `year` and a required `total_fee` need alignment with `full_name`, `academic_year` and optional fees before accepting new registrations. Do not recreate populated tables.
 
 ## Build and hosting
 
