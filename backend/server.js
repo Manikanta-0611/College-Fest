@@ -22,12 +22,24 @@ const PORT = process.env.PORT || 5000;
 app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.use(express.json());
 
-// Health Check Endpoint
-app.get('/api/health', (req, res) => {
+// A configured client can still point to a paused or inaccessible project.
+app.get('/api/health', async (req, res) => {
+  let connected = false;
+  if (supabase) {
+    try {
+      const { error } = await supabase.from('registrations')
+        .select('ticket_id', { head: true }).limit(1).retry(false)
+        .abortSignal(AbortSignal.timeout(5000));
+      connected = !error;
+    } catch {
+      // Keep the public catalog available during a database outage.
+    }
+  }
   res.json({
     status: 'online',
     fest: 'HACKNOVA 2027',
-    supabaseConnected: Boolean(supabase),
+    supabaseConfigured: Boolean(supabase),
+    supabaseConnected: connected,
     timestamp: new Date().toISOString()
   });
 });

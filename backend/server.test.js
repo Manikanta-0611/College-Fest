@@ -5,12 +5,17 @@ import { once } from 'node:events';
 
 test('registration, retrieval and admin access use only the server database client', async t => {
   let row;
+  let available = true;
   // Isolated PostgREST stand-in. Do not contact a configured project.
   const database = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     res.setHeader('Content-Type', 'application/json');
     if (req.headers.apikey !== 'local-test-only') {
       res.writeHead(401).end('{}');
+      return;
+    }
+    if (req.method === 'HEAD') {
+      res.writeHead(available ? 200 : 503).end();
       return;
     }
     if (req.method === 'POST') {
@@ -40,7 +45,10 @@ test('registration, retrieval and admin access use only the server database clie
   });
   const form = { name:'Test Person', email:'test@example.com', phone:'1234567890',
     college:'Test College', selectedEventIds:['hackathon'] };
-  assert.equal((await call('health')).status, 200);
+  assert.equal((await (await call('health')).json()).supabaseConnected, true);
+  available = false;
+  assert.equal((await (await call('health')).json()).supabaseConnected, false);
+  available = true;
   assert.equal((await call('vouchers')).status, 200);
   assert.ok((await (await call('events')).json()).length);
   assert.equal((await post('register', {})).status, 400);
