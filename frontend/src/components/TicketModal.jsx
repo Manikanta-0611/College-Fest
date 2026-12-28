@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Download, Share2, Check, X, ShieldCheck, Printer, Calendar, MapPin, Award } from 'lucide-react';
+import { Download, X, ShieldCheck, Printer, Sparkles } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 
